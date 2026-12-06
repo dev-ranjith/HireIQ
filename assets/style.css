@@ -1,0 +1,1287 @@
+
+/* ==========================================
+   HIREIQ - FINAL RESPONSIVE DESIGN SYSTEM
+   LIGHT MODE ONLY
+   ========================================== */
+
+
+/* 1. GLOBAL DESIGN VARIABLES */
+
+:root {
+    color-scheme: light !important;
+}
+
+.stApp {
+    --hq-primary: #4F46E5;
+    --hq-primary-hover: #4338CA;
+    --hq-bg: #FFFFFF;
+    --hq-surface: #F8FAFC;
+    --hq-text: #111827;
+    --hq-muted: #475569;
+    --hq-border: #E2E8F0;
+    --hq-soft: #EEF2FF;
+    --hq-radius: 16px;
+
+    color-scheme: light !important;
+
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
+
+    font-family: "Inter", -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    font-size: 17px;
+}
+
+
+/* 2. GLOBAL RESET */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+img,
+svg,
+canvas {
+    max-width: 100%;
+}
+
+.stApp p,
+.stApp h1,
+.stApp h2,
+.stApp h3 {
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stHeader"] {
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
+}
+
+
+/* 3. MAIN RESPONSIVE CONTAINER */
+
+[data-testid="stMainBlockContainer"],
+.block-container {
+    width: 100%;
+    max-width: 1280px !important;
+
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+
+    padding-left: clamp(16px, 4vw, 48px) !important;
+    padding-right: clamp(16px, 4vw, 48px) !important;
+
+    margin-inline: auto;
+}
+
+[data-testid="stColumn"] {
+    min-width: 0 !important;
+}
+
+[data-testid="stVerticalBlock"] {
+    gap: 1rem;
+}
+
+
+/* 4. NAVIGATION */
+
+.hireiq-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px;
+    padding: 12px 0 22px;
+
+    border-bottom: 1px solid var(--hq-border);
+}
+
+.hireiq-logo {
+    font-size: clamp(30px, 3vw, 40px);
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1.1;
+
+    color: var(--hq-text);
+}
+
+.hireiq-logo span,
+.footer-brand span {
+    color: var(--hq-primary);
+}
+
+.nav-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--hq-muted);
+}
+
+
+/* 5. PAGE HEADINGS */
+
+.page-heading {
+    text-align: center;
+    padding: clamp(24px, 4vw, 40px) 0;
+}
+
+.page-heading h1 {
+    font-size: clamp(34px, 4.5vw, 54px);
+    font-weight: 800;
+    letter-spacing: -1.8px;
+    line-height: 1.15;
+
+    margin: 0 0 12px;
+    color: var(--hq-text);
+}
+
+.page-heading p {
+    font-size: clamp(16px, 1.8vw, 20px);
+    line-height: 1.7;
+
+    max-width: 720px;
+    margin: 0 auto;
+
+    color: var(--hq-muted);
+}
+
+
+/* 6. GENERAL TYPOGRAPHY */
+
+[data-testid="stMarkdownContainer"] p {
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--hq-text);
+}
+
+[data-testid="stMarkdownContainer"] strong {
+    font-weight: 700;
+}
+
+[data-testid="stMarkdownContainer"] h2 {
+    font-size: 26px;
+    font-weight: 750;
+}
+
+[data-testid="stMarkdownContainer"] h3 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+[data-testid="stMarkdownContainer"] a {
+    color: var(--hq-primary);
+}
+
+
+/* 7. CONTAINERS AND CARDS */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    min-width: 0;
+
+    border: 1px solid var(--hq-border) !important;
+    border-radius: var(--hq-radius) !important;
+
+    background-color: var(--hq-bg) !important;
+}
+
+.st-key-upload_panel,
+.st-key-review_panel,
+.st-key-overview_panel,
+.st-key-recommendations_panel {
+    width: 100%;
+    min-width: 0;
+}
+
+.st-key-upload_panel,
+.st-key-review_panel {
+    max-width: 1100px;
+    margin-inline: auto;
+}
+
+.st-key-skills_panel
+[data-testid="stHorizontalBlock"] {
+    align-items: stretch;
+}
+
+
+/* 8. FORM LABELS */
+
+[data-testid="stWidgetLabel"] {
+    margin-bottom: 8px;
+}
+
+[data-testid="stWidgetLabel"] p {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--hq-text);
+}
+
+
+/* 9. PDF UPLOADER */
+
+[data-testid="stFileUploader"] {
+    width: 100%;
+    min-width: 0;
+}
+
+[data-testid="stFileUploaderDropzone"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 200px;
+    padding: 24px 16px !important;
+
+    background-color: var(--hq-surface) !important;
+    color: var(--hq-text) !important;
+
+    border: 1.5px dashed var(--hq-border);
+    border-radius: 14px;
+
+    transition: border-color 0.2s ease;
+}
+
+[data-testid="stFileUploaderDropzone"]:hover {
+    border-color: var(--hq-primary);
+}
+
+[data-testid="stFileUploaderDropzoneInstructions"] {
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+[data-testid="stFileUploaderDropzone"] span {
+    font-size: 16px;
+}
+
+[data-testid="stFileUploaderDropzone"] small {
+    font-size: 14px;
+    color: var(--hq-muted);
+}
+
+[data-testid="stFileUploaderFileName"] {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+[data-testid="stFileUploader"] button {
+    max-width: 100%;
+    min-height: 44px;
+
+    font-size: 15px !important;
+
+    background-color: #FFFFFF;
+    color: var(--hq-text);
+}
+
+
+/* 10. TEXT INPUTS */
+
+.stTextArea textarea {
+    width: 100%;
+
+    background-color: var(--hq-surface) !important;
+    color: var(--hq-text) !important;
+
+    border-radius: 12px !important;
+
+    font-family: inherit;
+    font-size: 17px !important;
+    line-height: 1.75;
+
+    padding: 16px !important;
+    resize: vertical;
+}
+
+.stTextArea textarea::placeholder {
+    color: #64748B !important;
+}
+
+.stTextArea textarea:focus {
+    outline: 2px solid var(--hq-primary);
+    outline-offset: -2px;
+}
+
+
+/* 11. BUTTONS */
+
+.stButton button {
+    width: 100%;
+    min-height: 52px;
+
+    border-radius: 12px !important;
+
+    font-size: 17px !important;
+    font-weight: 600 !important;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    background-color: #FFFFFF;
+    color: var(--hq-text);
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.stButton button[kind="primary"],
+[data-testid="stBaseButton-primary"] {
+    background-color: var(--hq-primary) !important;
+    color: #FFFFFF !important;
+
+    border: 1px solid var(--hq-primary) !important;
+}
+
+.stButton button[kind="primary"] p,
+[data-testid="stBaseButton-primary"] p {
+    color: #FFFFFF !important;
+}
+
+.stButton button[kind="primary"]:hover:not(:disabled),
+[data-testid="stBaseButton-primary"]:hover:not(:disabled) {
+    background-color: var(--hq-primary-hover) !important;
+}
+
+.stButton button[kind="secondary"],
+[data-testid="stBaseButton-secondary"] {
+    background-color: #FFFFFF !important;
+    color: var(--hq-text) !important;
+
+    border: 1px solid var(--hq-border) !important;
+}
+
+.stButton button[kind="secondary"]:hover:not(:disabled),
+[data-testid="stBaseButton-secondary"]:hover:not(:disabled) {
+    background-color: var(--hq-soft) !important;
+    border-color: var(--hq-primary) !important;
+}
+
+.stButton button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.stButton button:focus-visible {
+    outline: 3px solid var(--hq-primary);
+    outline-offset: 3px;
+}
+
+.stButton button:active:not(:disabled) {
+    transform: scale(0.99);
+}
+
+
+/* 12. TRUST INDICATORS */
+
+.trust-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 12px 24px;
+    padding: 12px 0 20px;
+}
+
+.trust-row span {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--hq-muted);
+}
+
+.trust-row span::before {
+    content: "✓";
+
+    color: #059669;
+    font-weight: 700;
+    margin-right: 6px;
+}
+
+
+/* 13. HOMEPAGE FEATURE CARDS */
+
+.feature-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.feature-card {
+    min-width: 0;
+    padding: 26px;
+
+    border: 1px solid var(--hq-border);
+    border-radius: var(--hq-radius);
+
+    background-color: #FFFFFF;
+}
+
+.feature-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: 12px;
+    background-color: var(--hq-soft);
+
+    color: var(--hq-primary);
+    font-size: 16px;
+    font-weight: 700;
+
+    margin-bottom: 16px;
+}
+
+.feature-card h3 {
+    margin: 0 0 10px;
+
+    font-size: 21px;
+    font-weight: 700;
+
+    color: var(--hq-text);
+}
+
+.feature-card p {
+    margin: 0;
+
+    font-size: 16px;
+    line-height: 1.75;
+
+    color: var(--hq-muted);
+}
+
+
+/* 14. PRIVACY REVIEW */
+
+.stCheckbox {
+    padding: 8px 0;
+}
+
+.stCheckbox label {
+    min-height: 44px;
+    align-items: flex-start;
+}
+
+.stCheckbox label p {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--hq-text);
+}
+
+[data-testid="stAlert"] {
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stAlert"] p {
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+
+/* 15. SCORE OVERVIEW */
+
+.st-key-overview_panel
+[data-testid="stHorizontalBlock"] {
+    align-items: center;
+}
+
+.score-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    padding: 16px;
+}
+
+.score-ring {
+    --ring-size: clamp(170px, 18vw, 220px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: var(--ring-size);
+    max-width: 100%;
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+
+    background: conic-gradient(
+        var(--hq-primary) var(--score),
+        #E2E8F0 0
+    );
+
+    padding: 14px;
+}
+
+.score-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+    background-color: #FFFFFF;
+}
+
+.score-number {
+    font-size: clamp(42px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -2px;
+
+    color: var(--hq-text);
+}
+
+.score-label {
+    margin-top: 8px;
+
+    font-size: 15px;
+    font-weight: 500;
+
+    color: var(--hq-muted);
+}
+
+
+/* 16. SECTION HEADINGS */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.section-heading h3 {
+    margin: 0;
+    padding: 0;
+
+    font-size: clamp(20px, 2vw, 24px);
+    font-weight: 700;
+    line-height: 1.4;
+
+    color: var(--hq-text);
+}
+
+.skill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    min-width: 36px;
+    height: 36px;
+
+    padding: 0 10px;
+
+    border-radius: 10px;
+
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.matched-count {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.missing-count {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+
+
+/* 17. SKILL TAGS */
+
+.skill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+
+    gap: 10px;
+    width: 100%;
+    padding: 6px 0;
+}
+
+.skill-tag {
+    display: inline-flex;
+    align-items: center;
+
+    max-width: 100%;
+    padding: 9px 14px;
+
+    border-radius: 8px;
+    border: 1px solid transparent;
+
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.skill-matched {
+    background-color: #ECFDF5;
+    color: #065F46;
+    border-color: #A7F3D0;
+}
+
+.skill-missing {
+    background-color: #FEF2F2;
+    color: #991B1B;
+    border-color: #FECACA;
+}
+
+.skill-additional {
+    background-color: #EEF2FF;
+    color: #3730A3;
+    border-color: #C7D2FE;
+}
+
+
+/* 18. RECOMMENDATION CARDS */
+
+.recommendation-card {
+    width: 100%;
+    min-width: 0;
+
+    padding: 16px 18px;
+    margin-bottom: 4px;
+
+    background-color: var(--hq-surface);
+    border: 1px solid var(--hq-border);
+    border-radius: 12px;
+
+    color: var(--hq-text);
+
+    font-size: 17px;
+    line-height: 1.8;
+
+    overflow-wrap: anywhere;
+}
+
+.recommendation-card strong {
+    color: var(--hq-primary);
+    margin-right: 6px;
+}
+
+
+/* 19. AI INSIGHT TEXT */
+
+.insight-text {
+    margin: 0;
+    padding: 4px 0;
+
+    font-size: 18px;
+    line-height: 1.8;
+
+    color: var(--hq-text);
+
+    overflow-wrap: anywhere;
+}
+
+
+/* 20. SCORE BREAKDOWN */
+
+.metric-card {
+    min-width: 0;
+    padding: 18px;
+
+    background-color: var(--hq-surface);
+    border: 1px solid var(--hq-border);
+    border-radius: 12px;
+}
+
+.metric-label {
+    font-size: 16px;
+    font-weight: 600;
+
+    color: var(--hq-muted);
+
+    margin-bottom: 10px;
+}
+
+.metric-value {
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: 800;
+    line-height: 1.2;
+
+    color: var(--hq-text);
+}
+
+
+/* 21. PROGRESS BARS */
+
+.stProgress {
+    width: 100%;
+}
+
+.stProgress > div > div > div > div {
+    background-color: var(--hq-primary);
+}
+
+
+/* 22. EXPANDABLE SECTIONS */
+
+[data-testid="stExpander"] {
+    width: 100%;
+    min-width: 0;
+
+    border: 1px solid var(--hq-border);
+    border-radius: 12px;
+
+    background-color: #FFFFFF !important;
+    color: var(--hq-text) !important;
+}
+
+[data-testid="stExpander"] details {
+    border-radius: 12px;
+    background-color: #FFFFFF !important;
+}
+
+[data-testid="stExpander"] summary {
+    min-height: 56px;
+    padding: 16px;
+
+    font-size: 17px;
+    font-weight: 600;
+
+    color: var(--hq-text) !important;
+
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stExpander"] summary p {
+    font-size: 17px !important;
+}
+
+[data-testid="stExpander"] summary:hover {
+    background-color: var(--hq-soft);
+}
+
+
+/* 23. CAPTIONS */
+
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p {
+    color: var(--hq-muted) !important;
+
+    font-size: 14px !important;
+    line-height: 1.7;
+}
+
+
+/* 24. FOOTER */
+
+.hireiq-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 8px;
+    margin-top: 32px;
+    padding: 28px 12px 12px;
+
+    border-top: 1px solid var(--hq-border);
+
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.6;
+
+    color: var(--hq-muted);
+}
+
+.footer-brand {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -1px;
+
+    color: var(--hq-text);
+}
+
+.footer-copyright {
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   RESPONSIVE BREAKPOINTS
+   ========================================== */
+
+
+/* 25. LARGE DESKTOPS AND 4K MONITORS */
+
+@media screen and (min-width: 1920px) {
+
+    [data-testid="stMainBlockContainer"],
+    .block-container {
+        max-width: 1440px !important;
+
+        padding-top: 3rem !important;
+        padding-left: 56px !important;
+        padding-right: 56px !important;
+    }
+
+    .page-heading h1 {
+        font-size: 60px;
+    }
+
+    .page-heading p {
+        font-size: 22px;
+    }
+
+    .feature-card {
+        padding: 30px;
+    }
+
+    .score-ring {
+        --ring-size: 230px;
+    }
+
+    .score-number {
+        font-size: 60px;
+    }
+
+    .insight-text {
+        font-size: 19px;
+    }
+
+    .recommendation-card {
+        font-size: 18px;
+    }
+
+    .skill-tag {
+        font-size: 16px;
+    }
+
+}
+
+
+/* 26. DESKTOPS AND LAPTOPS */
+
+@media screen and (min-width: 1024px)
+and (max-width: 1919px) {
+
+    .feature-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .page-heading {
+        padding: 30px 0;
+    }
+
+}
+
+
+/* 27. TABLETS AND IPADS */
+
+@media screen and (min-width: 768px)
+and (max-width: 1023px) {
+
+    [data-testid="stMainBlockContainer"],
+    .block-container {
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+    }
+
+    .feature-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .feature-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .feature-card {
+        padding: 22px;
+    }
+
+    .page-heading h1 {
+        font-size: 42px;
+    }
+
+    .page-heading p {
+        font-size: 18px;
+    }
+
+    .score-ring {
+        --ring-size: 170px;
+    }
+
+    .score-number {
+        font-size: 44px;
+    }
+
+    .insight-text {
+        font-size: 17px;
+    }
+
+    .skill-tag {
+        font-size: 14px;
+    }
+
+}
+
+
+/* 28. SMARTPHONES AND FOLDABLE DEVICES */
+
+@media screen and (max-width: 767px) {
+
+    [data-testid="stMainBlockContainer"],
+    .block-container {
+        width: 100% !important;
+        max-width: 100% !important;
+
+        padding-top: 1.5rem !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+
+    /* Convert columns into a vertical layout */
+
+    [data-testid="stHorizontalBlock"] {
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+
+        gap: 14px !important;
+        align-items: stretch !important;
+    }
+
+    [data-testid="stHorizontalBlock"]
+    > [data-testid="stColumn"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+
+        flex: 1 1 auto !important;
+    }
+
+    .hireiq-navbar {
+        padding: 10px 0 16px;
+    }
+
+    .hireiq-logo {
+        font-size: 32px;
+    }
+
+    .nav-label {
+        font-size: 13px;
+    }
+
+    .page-heading {
+        padding: 24px 0;
+    }
+
+    .page-heading h1 {
+        font-size: clamp(30px, 7vw, 38px);
+        letter-spacing: -1.2px;
+    }
+
+    .page-heading p {
+        font-size: 16px;
+    }
+
+    [data-testid="stMarkdownContainer"] p {
+        font-size: 16px;
+    }
+
+    .feature-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .feature-card {
+        padding: 20px;
+    }
+
+    .feature-card:last-child {
+        grid-column: auto;
+    }
+
+    .feature-number {
+        width: 38px;
+        height: 38px;
+        margin-bottom: 12px;
+    }
+
+    .feature-card h3 {
+        font-size: 20px;
+    }
+
+    .feature-card p {
+        font-size: 16px;
+    }
+
+    [data-testid="stFileUploaderDropzone"] {
+        min-height: 150px;
+        padding: 18px 12px !important;
+    }
+
+    .score-card {
+        padding: 8px 0 16px;
+    }
+
+    .score-ring {
+        --ring-size: 175px;
+    }
+
+    .score-number {
+        font-size: 46px;
+    }
+
+    .score-label {
+        font-size: 14px;
+    }
+
+    .section-heading h3 {
+        font-size: 21px;
+    }
+
+    .skill-tag {
+        padding: 8px 11px;
+        font-size: 14px;
+    }
+
+    .insight-text {
+        font-size: 16px;
+        line-height: 1.8;
+    }
+
+    .recommendation-card {
+        font-size: 16px;
+        padding: 14px;
+    }
+
+    .metric-card {
+        padding: 16px;
+    }
+
+    .metric-label {
+        font-size: 15px;
+    }
+
+    .stButton button {
+        min-height: 50px;
+        font-size: 16px !important;
+    }
+
+    .stTextArea textarea {
+        font-size: 16px !important;
+    }
+
+    .trust-row {
+        gap: 8px 16px;
+    }
+
+    .trust-row span {
+        font-size: 13px;
+    }
+
+    [data-testid="stExpander"] summary p {
+        font-size: 16px !important;
+    }
+
+    .hireiq-footer {
+        margin-top: 24px;
+    }
+
+}
+
+
+/* 29. SMALL SMARTPHONES */
+
+@media screen and (max-width: 374px) {
+
+    [data-testid="stMainBlockContainer"],
+    .block-container {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    .hireiq-logo {
+        font-size: 29px;
+    }
+
+    .nav-label {
+        font-size: 12px;
+    }
+
+    .page-heading h1 {
+        font-size: 29px;
+    }
+
+    .page-heading p {
+        font-size: 15px;
+    }
+
+    .score-ring {
+        --ring-size: 150px;
+        padding: 10px;
+    }
+
+    .score-number {
+        font-size: 40px;
+    }
+
+    .section-heading h3 {
+        font-size: 19px;
+    }
+
+    .skill-grid {
+        gap: 8px;
+    }
+
+    .skill-tag {
+        padding: 7px 10px;
+        font-size: 13px;
+    }
+
+    .feature-card {
+        padding: 16px;
+    }
+
+    .trust-row {
+        gap: 8px;
+    }
+
+    .trust-row span {
+        font-size: 12px;
+    }
+
+}
+
+
+/* 30. LANDSCAPE MOBILE DEVICES */
+
+@media screen and (orientation: landscape)
+and (max-height: 500px) {
+
+    [data-testid="stMainBlockContainer"],
+    .block-container {
+        padding-top: 1rem !important;
+    }
+
+    .page-heading {
+        padding: 16px 0;
+    }
+
+    .score-ring {
+        --ring-size: 150px;
+    }
+
+    .score-number {
+        font-size: 40px;
+    }
+
+}
+
+
+/* 31. TOUCHSCREEN OPTIMIZATION */
+
+@media (pointer: coarse) {
+
+    .stButton button,
+    [data-testid="stExpander"] summary,
+    [data-testid="stFileUploader"] button {
+        min-height: 44px;
+    }
+
+    .stTextArea textarea {
+        font-size: 16px !important;
+    }
+
+}
+
+
+/* 32. ACCESSIBILITY - REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+}
+
+/* ==========================================
+   REMOVE DEFAULT STREAMLIT HEADER
+   ========================================== */
+
+[data-testid="stHeader"] {
+    display: none !important;
+}
+
+[data-testid="stToolbar"] {
+    display: none !important;
+}
+
+[data-testid="stDecoration"] {
+    display: none !important;
+}
+
+#MainMenu {
+    display: none !important;
+}
+
+footer:not(.hireiq-footer) {
+    display: none !important;
+}
+
+/* Remove unnecessary top spacing */
+
+[data-testid="stMainBlockContainer"],
+.block-container {
+    padding-top: 12px !important;
+}
+
+/* Custom HireIQ navigation */
+
+.hireiq-navbar {
+    padding: 12px 0 18px;
+}
+
+/* Mobile optimization */
+
+@media screen and (max-width: 767px) {
+
+    [data-testid="stMainBlockContainer"],
+    .block-container {
+        padding-top: 8px !important;
+    }
+
+}
+
+
+/* ==========================================
+   END OF HIREIQ DESIGN SYSTEM
+   ========================================== */

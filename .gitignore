@@ -1,0 +1,28 @@
+
+# Virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Sensitive information
+.env
+.streamlit/secrets.toml
+
+venv/
+.venv/
+
+# User resumes and uploads
+uploads/
+*.pdf
+
+# Testing cache
+.pytest_cache/
+
+# IDE settings
+.vscode/
+
+# Development backup files
+*.bak

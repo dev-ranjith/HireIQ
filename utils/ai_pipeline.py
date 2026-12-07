@@ -37,7 +37,7 @@ from utils.ai_correction_engine import (
 )
 
 
-PIPELINE_VERSION = "8.1"
+PIPELINE_VERSION = "8.2"
 
 logger = logging.getLogger(__name__)
 
@@ -1264,6 +1264,204 @@ Return an empty partial list when no partial matches exist.
 
     combined_data["evidence_catalog"] = catalog
 
+    def validate_technical_response(response):
+
+        technical_response = {
+            field: response[field]
+            for field in technical_fields
+        }
+
+        def validate_ids(values, allowed, label):
+
+            if not isinstance(values, list):
+                raise ValueError(
+                    f"Invalid AI {label} classification."
+                )
+
+            if any(
+                not isinstance(value, str)
+                for value in values
+            ):
+                raise ValueError(
+                    f"Invalid AI {label} reference."
+                )
+
+            if len(values) != len(set(values)):
+                raise ValueError(
+                    f"Duplicate AI {label} references."
+                )
+
+            if not set(values).issubset(allowed):
+                raise ValueError(
+                    f"Unknown AI {label} references."
+                )
+
+            return values
+
+        matched = validate_ids(
+            technical_response["matched_requirement_ids"],
+            requirement_map,
+            "matched requirement"
+        )
+
+        missing = validate_ids(
+            technical_response["missing_requirement_ids"],
+            requirement_map,
+            "missing requirement"
+        )
+
+        partial_items = technical_response[
+            "partial_requirement_matches"
+        ]
+
+        if not isinstance(partial_items, list):
+            raise ValueError("Invalid partial skill matches.")
+
+        partial_ids = []
+        partial_matches = []
+
+        for item in partial_items:
+
+            if not isinstance(item, dict) or set(item) != {
+                "requirement_id",
+                "candidate_skill_ids",
+                "remaining_gap"
+            }:
+                raise ValueError("Invalid partial match structure.")
+
+            requirement_id = item["requirement_id"]
+
+            validate_ids(
+                [requirement_id],
+                requirement_map,
+                "partial requirement"
+            )
+
+            skill_ids = validate_ids(
+                item["candidate_skill_ids"],
+                candidate_map,
+                "partial match evidence"
+            )
+
+            if not skill_ids:
+                raise ValueError("Partial match has no evidence.")
+
+            gap = item["remaining_gap"]
+
+            if not isinstance(gap, str) or not gap.strip():
+                raise ValueError("Partial match has no remaining gap.")
+
+            evidence = list(dict.fromkeys(
+                catalog[candidate_map[key]["evidence_ref"]]
+                for key in skill_ids
+            ))
+
+            partial_ids.append(requirement_id)
+
+            partial_matches.append({
+                "requirement": requirement_map[
+                    requirement_id
+                ]["requirement"],
+                "documented_evidence": " | ".join(evidence),
+                "remaining_gap": gap.strip()
+            })
+
+        validate_ids(
+            partial_ids,
+            requirement_map,
+            "partial requirement"
+        )
+
+        additional = validate_ids(
+            technical_response["additional_skill_ids"],
+            candidate_map,
+            "additional skill"
+        )
+
+        transferable = validate_ids(
+            technical_response["transferable_skill_ids"],
+            candidate_map,
+            "transferable skill"
+        )
+
+        if (
+            set(matched) & set(missing)
+            or set(matched) & set(partial_ids)
+            or set(missing) & set(partial_ids)
+        ):
+            raise ValueError(
+                "AI returned conflicting requirement IDs."
+            )
+
+        if (
+            set(matched) | set(missing) | set(partial_ids)
+        ) != set(requirement_map):
+            raise ValueError(
+                "AI omitted job requirement classifications."
+            )
+
+        score = technical_response["technical_skill_score"]
+
+        if (
+            isinstance(score, bool)
+            or not isinstance(score, (int, float))
+            or not 0 <= score <= 100
+        ):
+            raise ValueError(
+                "AI returned an invalid technical score."
+            )
+
+        technical = {
+            "technical_skill_score": score,
+
+            "matching_skills": [
+                requirement_map[key]["requirement"]
+                for key in matched
+            ],
+
+            "partially_matched_skills": partial_matches,
+
+            "missing_unspecified_skills": [
+                requirement_map[key]["requirement"]
+                for key in missing
+                if requirement_map[key]["priority"]
+                == "Unspecified"
+            ],
+
+            "missing_required_skills": [
+                requirement_map[key]["requirement"]
+                for key in missing
+                if requirement_map[key]["priority"]
+                == "Required"
+            ],
+
+            "missing_preferred_skills": [
+                requirement_map[key]["requirement"]
+                for key in missing
+                if requirement_map[key]["priority"]
+                == "Preferred"
+            ],
+
+            "additional_skills": list(dict.fromkeys(
+                candidate_map[key]["skill_name"]
+                for key in additional
+            )),
+
+            "transferable_skills": list(dict.fromkeys(
+                candidate_map[key]["skill_name"]
+                for key in transferable
+            ))
+        }
+
+        validate_analysis_consistency(
+            technical,
+            extraction
+        )
+
+        return technical, matched, partial_ids, missing
+
+
+
     try:
         combined_response, correction_messages = request_section(
             "hireiq_combined_evaluation",
@@ -1273,6 +1471,21 @@ Return an empty partial list when no partial matches exist.
             custom_properties=custom_properties
         )
 
+
+        try:
+            validate_technical_response(combined_response)
+
+        except ValueError as error:
+
+            logger.warning(
+                "Combined classification validation failed."
+            )
+
+            raise AIStructuredResponseError(
+                "AI classification requires reassessment."
+            ) from error
+
+        print("Combined classification validation: PASSED")
 
         print("Combined evaluation successful.")
 
@@ -1315,6 +1528,42 @@ Return complete valid JSON.
             technical_data,
             custom_properties=custom_properties
         )
+
+        try:
+            validate_technical_response(technical_result)
+
+        except ValueError:
+
+            logger.warning(
+                "Technical classification requires recovery."
+            )
+
+            technical_result, _ = request_section(
+                "hireiq_technical_evaluation",
+                technical_fields,
+                """
+Reassess all skill classifications from the evidence.
+
+The previous classification failed consistency validation.
+
+Classify every requirement exactly once.
+Include documented exact skill matches.
+Use partial matches when evidence exists but
+proficiency, depth or other requirements remain unmet.
+
+Use valid candidate skill IDs.
+Provide supporting evidence and remaining gaps.
+Never invent qualifications.
+Generate a fresh evidence-based technical score.
+Return complete valid JSON.
+                """,
+                technical_data,
+                custom_properties=custom_properties
+            )
+
+            validate_technical_response(technical_result)
+
+            print("Technical classification recovery: PASSED")
 
         candidate_fields = [
             field
@@ -1446,196 +1695,8 @@ Return complete valid JSON.
         }
     ]
 
-    technical_response = {
-        field: combined_response[field]
-        for field in technical_fields
-    }
-
-    def validate_ids(values, allowed, label):
-
-        if not isinstance(values, list):
-            raise ValueError(
-                f"Invalid AI {label} classification."
-            )
-
-        if any(
-            not isinstance(value, str)
-            for value in values
-        ):
-            raise ValueError(
-                f"Invalid AI {label} reference."
-            )
-
-        if len(values) != len(set(values)):
-            raise ValueError(
-                f"Duplicate AI {label} references."
-            )
-
-        if not set(values).issubset(allowed):
-            raise ValueError(
-                f"Unknown AI {label} references."
-            )
-
-        return values
-
-    matched = validate_ids(
-        technical_response["matched_requirement_ids"],
-        requirement_map,
-        "matched requirement"
-    )
-
-    missing = validate_ids(
-        technical_response["missing_requirement_ids"],
-        requirement_map,
-        "missing requirement"
-    )
-
-    partial_items = technical_response[
-        "partial_requirement_matches"
-    ]
-
-    if not isinstance(partial_items, list):
-        raise ValueError("Invalid partial skill matches.")
-
-    partial_ids = []
-    partial_matches = []
-
-    for item in partial_items:
-
-        if not isinstance(item, dict) or set(item) != {
-            "requirement_id",
-            "candidate_skill_ids",
-            "remaining_gap"
-        }:
-            raise ValueError("Invalid partial match structure.")
-
-        requirement_id = item["requirement_id"]
-
-        validate_ids(
-            [requirement_id],
-            requirement_map,
-            "partial requirement"
-        )
-
-        skill_ids = validate_ids(
-            item["candidate_skill_ids"],
-            candidate_map,
-            "partial match evidence"
-        )
-
-        if not skill_ids:
-            raise ValueError("Partial match has no evidence.")
-
-        gap = item["remaining_gap"]
-
-        if not isinstance(gap, str) or not gap.strip():
-            raise ValueError("Partial match has no remaining gap.")
-
-        evidence = list(dict.fromkeys(
-            catalog[candidate_map[key]["evidence_ref"]]
-            for key in skill_ids
-        ))
-
-        partial_ids.append(requirement_id)
-
-        partial_matches.append({
-            "requirement": requirement_map[
-                requirement_id
-            ]["requirement"],
-            "documented_evidence": " | ".join(evidence),
-            "remaining_gap": gap.strip()
-        })
-
-    validate_ids(
-        partial_ids,
-        requirement_map,
-        "partial requirement"
-    )
-
-    additional = validate_ids(
-        technical_response["additional_skill_ids"],
-        candidate_map,
-        "additional skill"
-    )
-
-    transferable = validate_ids(
-        technical_response["transferable_skill_ids"],
-        candidate_map,
-        "transferable skill"
-    )
-
-    if (
-        set(matched) & set(missing)
-        or set(matched) & set(partial_ids)
-        or set(missing) & set(partial_ids)
-    ):
-        raise ValueError(
-            "AI returned conflicting requirement IDs."
-        )
-
-    if (
-        set(matched) | set(missing) | set(partial_ids)
-    ) != set(requirement_map):
-        raise ValueError(
-            "AI omitted job requirement classifications."
-        )
-
-    score = technical_response["technical_skill_score"]
-
-    if (
-        isinstance(score, bool)
-        or not isinstance(score, (int, float))
-        or not 0 <= score <= 100
-    ):
-        raise ValueError(
-            "AI returned an invalid technical score."
-        )
-
-    technical = {
-        "technical_skill_score": score,
-
-        "matching_skills": [
-            requirement_map[key]["requirement"]
-            for key in matched
-        ],
-
-        "partially_matched_skills": partial_matches,
-
-        "missing_unspecified_skills": [
-            requirement_map[key]["requirement"]
-            for key in missing
-            if requirement_map[key]["priority"]
-            == "Unspecified"
-        ],
-
-        "missing_required_skills": [
-            requirement_map[key]["requirement"]
-            for key in missing
-            if requirement_map[key]["priority"]
-            == "Required"
-        ],
-
-        "missing_preferred_skills": [
-            requirement_map[key]["requirement"]
-            for key in missing
-            if requirement_map[key]["priority"]
-            == "Preferred"
-        ],
-
-        "additional_skills": list(dict.fromkeys(
-            candidate_map[key]["skill_name"]
-            for key in additional
-        )),
-
-        "transferable_skills": list(dict.fromkeys(
-            candidate_map[key]["skill_name"]
-            for key in transferable
-        ))
-    }
-
-    validate_analysis_consistency(
-        technical,
-        extraction
+    technical, matched, partial_ids, missing = (
+        validate_technical_response(combined_response)
     )
 
     print("\n" + "=" * 55)
@@ -2297,7 +2358,7 @@ def analyze_with_pipeline(
             correction_metadata["correction_time"],
 
         "ai_stages_completed": 2,
-        "evaluation_strategy": "Hybrid Structured AI Evaluation V8.1",
+        "evaluation_strategy": "Hybrid Structured AI Evaluation V8.2",
         "reference_based_classification": True,
 
         "consistency_validation_passed": True,

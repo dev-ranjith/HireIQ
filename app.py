@@ -1,6 +1,13 @@
 
 import streamlit as st
 
+from utils.groq_model_manager import (
+    AIRateLimitError,
+    AIIncompleteResponseError,
+    AIStructuredResponseError
+)
+
+
 from pathlib import Path
 from html import escape
 from hashlib import sha256
@@ -727,11 +734,40 @@ elif st.session_state.stage == "review":
 
                 st.error(str(error))
 
+            except AIRateLimitError as error:
+
+                if "daily capacity" in str(error).lower():
+
+                    st.error(
+                        "Today's free AI capacity has been reached. "
+                        "Please try again later."
+                    )
+
+                else:
+
+                    st.warning(
+                        "HireIQ is experiencing high demand. "
+                        "Please wait a moment and try again."
+                    )
+
+            except AIIncompleteResponseError:
+
+                st.error(
+                    "The AI could not complete your analysis. "
+                    "Try using a shorter resume or job description."
+                )
+
+            except AIStructuredResponseError:
+
+                st.error(
+                    "The AI could not generate a reliable analysis. "
+                    "Please try again later."
+                )
+
             except RuntimeError:
 
                 st.error(
-                    "AI is temporarily unavailable "
-                    "or the free usage limit has been reached. "
+                    "The AI service is temporarily unavailable. "
                     "Please try again later."
                 )
 

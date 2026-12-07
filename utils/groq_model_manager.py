@@ -363,6 +363,31 @@ def diagnose_schema_violations(error, response_format):
         print("--- END EXACT SCHEMA DIAGNOSTICS ---")
 
 
+
+def is_daily_quota_error(error):
+
+    body = getattr(error, "body", None)
+
+    if not isinstance(body, dict):
+        return False
+
+    details = body.get("error", body)
+
+    if not isinstance(details, dict):
+        return False
+
+    message = details.get("message", "")
+
+    if not isinstance(message, str):
+        return False
+
+    return bool(re.search(
+        r"tokens per day|requests per day|\bTPD\b|\bRPD\b",
+        message,
+        re.IGNORECASE
+    ))
+
+
 def print_provider_diagnostics(error):
 
     import json
@@ -980,9 +1005,6 @@ def get_completion_allowance(
 
         return available_tokens
 
-    if schema_name in JD_EXTRACTION_SCHEMAS:
-        cap = min(cap, 1280)
-
     if attempt > 0:
         cap = min(MAX_COMPLETION_TOKENS, cap + 512)
 
@@ -1552,6 +1574,20 @@ def generate_with_fallback(
                         "seconds"
                     )
 
+                    if is_daily_quota_error(error):
+
+                        record_failure(
+                            model_name,
+                            "daily_quota_exhausted"
+                        )
+
+                        print(
+                            "Daily API quota exhausted. "
+                            "Skipping immediate retry."
+                        )
+
+                        break
+
                     alternatives = [
                         name for name in eligible_models
                         if name not in attempted_models
@@ -1766,6 +1802,13 @@ def generate_with_fallback(
         ", ".join(sorted(reasons))
     )
 
+
+    if "daily_quota_exhausted" in reasons:
+
+        raise AIRateLimitError(
+            "AI service daily capacity is currently limited. "
+            "Please try again later."
+        ) from None
 
     if reasons & {
         "json_validation_failed",

@@ -1,4 +1,3 @@
-
 import time
 import threading
 import math
@@ -681,23 +680,49 @@ def print_actual_usage(response):
 
 
 
-def build_recovery_messages(messages):
+def build_recovery_messages(messages, error=None, response_format=None):
+    import json
+    from jsonschema import Draft202012Validator
 
-    return list(messages) + [
-        {
-            "role": "user",
-            "content": (
-                "Return valid JSON matching the supplied schema. "
-                "Include every required field. "
-                "Preserve original reference IDs exactly. "
-                "Do not invent IDs or evidence. "
-                "Respect field types, enums and nullable fields. "
-                "Use concise descriptions. "
-                "Avoid unnecessary repetition. "
-                "Return JSON only."
-            )
-        }
+    instructions = [
+        "Return valid JSON matching the supplied schema.",
+        "Include every required field.",
+        "Preserve original reference IDs exactly.",
+        "Do not invent IDs or evidence.",
+        "Respect field types, enums and nullable fields.",
+        "Use concise descriptions. Return JSON only."
     ]
+    if error is not None and response_format is not None:
+        try:
+            body = getattr(error, "body", None)
+            if isinstance(body, dict):
+                details = body.get("error", body)
+                failed = details.get("failed_generation")
+                schema = response_format.get("json_schema", {}).get("schema")
+                if isinstance(failed, str) and isinstance(schema, dict):
+                    generated = json.loads(failed)
+                    violations = Draft202012Validator(schema).iter_errors(generated)
+                    from itertools import islice
+                    for violation in islice(violations, 10):
+                        # Use schema paths, not untrusted generated field names.
+                        path = json.dumps(list(violation.absolute_schema_path))
+                        if violation.validator == "type":
+                            instructions.append(
+                                f"At schema path {path}, use JSON type "
+                                f"{violation.validator_value}. Numeric scores must be numbers, not strings."
+                            )
+                        elif violation.validator == "enum":
+                            instructions.append(
+                                f"At schema path {path}, use only allowed enum values. "
+                                "Classify using the original requirement IDs, never invented IDs."
+                            )
+                        else:
+                            instructions.append(
+                                f"Correct the {violation.validator} violation at schema path {path}."
+                            )
+        except Exception as recovery_error:
+            logger.warning("Targeted recovery unavailable: %s", type(recovery_error).__name__)
+    return list(messages) + [{"role": "user", "content": "\n".join(instructions)}]
 
 
 # ==========================================
@@ -723,7 +748,7 @@ COMPLETION_CAPS = {
     "hireiq_candidate_guidance": 1536,
     "hireiq_final_synthesis": 3072,
     "hireiq_resume_extraction": 2048,
-    "hireiq_jd_extraction": 1536,
+    "hireiq_jd_extraction": 2048,
     "hireiq_resume_extraction_audit": 1024,
     "hireiq_jd_extraction_audit": 1024,
     "hireiq_targeted_score_correction": 1024,
@@ -901,10 +926,48 @@ def execute_scheduled_request(
 
         kwargs.setdefault("timeout", 30.0)
 
-        response = client.chat.completions.create(
-            model=model_name,
-            **kwargs
+        raw_response = (
+            client.chat.completions.with_raw_response.create(
+                model=model_name,
+                **kwargs
+            )
         )
+
+        response = raw_response.parse()
+
+        try:
+
+            headers = raw_response.headers
+
+            print("\n--- PROVIDER QUOTA SNAPSHOT ---")
+            print("Model:", model_name)
+
+            allowed_headers = (
+                "x-ratelimit-limit-requests",
+                "x-ratelimit-limit-tokens",
+                "x-ratelimit-remaining-requests",
+                "x-ratelimit-remaining-tokens",
+                "x-ratelimit-reset-requests",
+                "x-ratelimit-reset-tokens"
+            )
+
+            for name in allowed_headers:
+
+                value = headers.get(name)
+
+                if value is not None:
+
+                    if re.fullmatch(
+                        r"[0-9a-zA-Z. +:-]{1,80}",
+                        str(value)
+                    ):
+                        print(f"{name}: {value}")
+
+            print("--- END PROVIDER QUOTA SNAPSHOT ---")
+
+        except Exception:
+
+            print("Provider quota snapshot unavailable.")
 
         return response
 
@@ -1660,7 +1723,7 @@ def generate_with_fallback(
 
                         retry_messages = (
                             build_recovery_messages(
-                                messages
+                                messages, error=error, response_format=response_format
                             )
                         )
 

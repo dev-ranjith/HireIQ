@@ -983,7 +983,7 @@ def extract_with_source_references(
     # ======================================
 
     print("\n" + "=" * 60)
-    print("SEQUENTIAL AI SOURCE EXTRACTION")
+    print("PARALLEL AI SOURCE EXTRACTION")
     print("=" * 60)
 
     print(
@@ -1030,23 +1030,33 @@ def extract_with_source_references(
             client.close()
 
 
-    resume_result, resume_model, resume_time = (
-        run_extraction(
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+
+        resume_future = executor.submit(
+            run_extraction,
             indexed_resume,
             RESUME_PROMPT,
             SourceResumeAIResponse,
             "hireiq_resume_extraction"
         )
-    )
 
-    jd_result, jd_model, jd_time = (
-        run_extraction(
+        jd_future = executor.submit(
+            run_extraction,
             indexed_jd,
             JD_PROMPT,
             SourceJDAIResponse,
             "hireiq_jd_extraction"
         )
-    )
+
+        resume_result, resume_model, resume_time = (
+            resume_future.result()
+        )
+
+        jd_result, jd_model, jd_time = (
+            jd_future.result()
+        )
 
     parallel_time = perf_counter() - parallel_start
 
@@ -1068,7 +1078,7 @@ def extract_with_source_references(
     )
 
     print(
-        "Sequential Extraction Time:",
+        "Parallel Extraction Time:",
         round(parallel_time, 4),
         "seconds"
     )

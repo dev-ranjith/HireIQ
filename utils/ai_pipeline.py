@@ -818,6 +818,26 @@ def generate_combined_evaluation(
             "Use empty arrays only where permitted."
         ]
 
+        if "missing_requirement_ids" in fields:
+
+            valid_req_ids = ", ".join(requirement_map)
+            valid_skill_ids = ", ".join(candidate_map)
+
+            response_contract.extend([
+                "MANDATORY REFERENCE RULES:",
+                "Allowed requirement IDs: " + (valid_req_ids or "NONE"),
+                "Allowed candidate skill IDs: " + (valid_skill_ids or "NONE"),
+                "Use only the exact IDs listed above.",
+                "Never invent, renumber or modify reference IDs.",
+                "Classify every allowed requirement ID exactly once.",
+                "Matched, partial and missing requirements must not overlap.",
+                "Do not assign requirement IDs to education, experience "
+                "or other non-skill requirements.",
+                "Use candidate skill IDs only in candidate skill fields.",
+                "If no IDs are allowed, return an empty array.",
+                "Before responding, verify every ID against the allowed list."
+            ])
+
         if "partial_requirement_matches" in fields:
 
             response_contract.extend([
@@ -831,6 +851,40 @@ def generate_combined_evaluation(
                 "Classify each requirement exactly once.",
                 "If no partial matches exist, return an empty partial list."
             ])
+
+        if "experience_score" in fields:
+
+            experience_applicable = applicability["experience_applicable"]
+
+            if experience_applicable is True:
+
+                response_contract.append(
+                    "EXPERIENCE SCORE: Return a numeric score "
+                    "between 0 and 100. Never return null. "
+                    "Assess documented candidate experience against "
+                    "the job requirements. Missing documented experience "
+                    "must be reflected in the assessment. "
+                    "Do not invent employment history. "
+                    "This applicability decision overrides any "
+                    "general instruction allowing a null score."
+                )
+
+            elif experience_applicable is False:
+
+                response_contract.append(
+                    "EXPERIENCE SCORE: Return null. "
+                    "Experience is not applicable to this assessment. "
+                    "Do not penalize the candidate for absent experience."
+                )
+
+            else:
+
+                response_contract.append(
+                    "EXPERIENCE SCORE: Applicability is uncertain. "
+                    "Assess using documented evidence. "
+                    "Return null if meaningful scoring is not possible. "
+                    "Explain the uncertainty."
+                )
 
         if "experience_analysis" in fields:
 
@@ -1264,6 +1318,36 @@ Return an empty partial list when no partial matches exist.
 
     combined_data["evidence_catalog"] = catalog
 
+    def safe_classification_error(error):
+
+        allowed_messages = {
+            "Duplicate skill classifications detected.",
+            "Conflicting skill classifications detected.",
+            "Undocumented job requirements detected.",
+            "AI omitted job skill classifications.",
+            "Incorrect requirement priority detected.",
+            "AI omitted documented exact skill matches.",
+            "Undocumented candidate skills detected.",
+            "Partial match evidence is missing.",
+            "Partial match gap is missing.",
+            "Invalid partial skill matches.",
+            "Invalid partial match structure.",
+            "Partial match has no evidence.",
+            "Partial match has no remaining gap.",
+            "AI returned conflicting requirement IDs.",
+            "AI omitted job requirement classifications.",
+            "AI returned an invalid technical score.",
+            "Conflicting supplementary skill classifications."
+        }
+
+        message = str(error)
+
+        if message in allowed_messages:
+            return message
+
+        return "Classification consistency validation failed."
+
+
     def validate_technical_response(response):
 
         technical_response = {
@@ -1478,7 +1562,8 @@ Return an empty partial list when no partial matches exist.
         except ValueError as error:
 
             logger.warning(
-                "Combined classification validation failed."
+                "Combined classification validation failed: %s",
+                safe_classification_error(error)
             )
 
             raise AIStructuredResponseError(
@@ -1532,19 +1617,33 @@ Return complete valid JSON.
         try:
             validate_technical_response(technical_result)
 
-        except ValueError:
+        except ValueError as error:
 
             logger.warning(
-                "Technical classification requires recovery."
+                "Technical classification requires recovery: %s",
+                safe_classification_error(error)
             )
 
             technical_result, _ = request_section(
                 "hireiq_technical_evaluation",
                 technical_fields,
-                """
+                f"""
 Reassess all skill classifications from the evidence.
 
+SPECIFIC VALIDATION FAILURE:
+{safe_classification_error(error)}
+
+Correct this specific failure while preserving all other classification requirements.
+
 The previous classification failed consistency validation.
+
+Perform a complete classification audit before responding.
+Check that every allowed requirement appears exactly once.
+Check for duplicate and overlapping classifications.
+Check that documented exact matches are not omitted.
+Check that every partial match has valid supporting skill IDs.
+Check that additional and transferable skills are documented.
+Check that all scores and reference IDs satisfy the schema.
 
 Classify every requirement exactly once.
 Include documented exact skill matches.
